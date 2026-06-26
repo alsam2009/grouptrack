@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GroupTrack v3 Glassmorphism</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#3B82F6;--pl:#60A5FA;--pd:#2563EB;--accent:#14B8A6;--danger:#EF4444;--warn:#F59E0B;--bg:#0a0e1a;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);--text:#F0F4FF;--ts:#8892A8;--tm:#5B6478;--border:rgba(255,255,255,.1);--on:#10B981;--off:#EF4444;--glass:rgba(255,255,255,.08);--glass-bd:rgba(255,255,255,.15);--r:16px;--rs:12px;--st:44px;--sb:34px}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif;background:var(--bg);display:flex;justify-content:center;align-items:center;min-height:100vh;color:var(--text);margin:0}
+.phone-frame{width:100%;height:100vh;background:var(--bg);overflow:hidden;position:relative;max-width:360px;margin:0 auto}
+@media(min-width:391px){.phone-frame{border-radius:36px;height:90vh;max-height:850px;margin:auto;box-shadow:0 0 0 1px rgba(59,130,246,.3),0 0 0 6px rgba(20,184,166,.15),0 0 0 8px #111,0 20px 60px rgba(0,0,0,.6)}}
+.notch{display:none}
+@media(min-width:431px){.notch{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#000;border-radius:0 0 16px 16px;z-index:100}}
+.screen{display:none;width:100%;height:100%;flex-direction:column;position:relative;overflow:hidden}
+.screen.active{display:flex}
+.status-bar{height:var(--st);display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 3px;font-size:10px;font-weight:600;z-index:50;flex-shrink:0}
+.status-bar .icons{display:flex;gap:3px;align-items:center}
+.status-bar svg{width:11px;height:11px;fill:var(--text)}
+.nav-tabs{display:flex;background:rgba(10,14,26,.85);border-top:1px solid var(--glass-bd);padding:4px 0 var(--sb);position:absolute;bottom:0;left:0;right:0;z-index:50;flex-shrink:0;backdrop-filter:blur(20px)}
+.nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px;cursor:pointer;border:none;background:none;color:var(--tm);font-size:8px;font-weight:500}
+.nav-tab.active{color:var(--pl)}
+.nav-tab svg{width:16px;height:16px;fill:currentColor}
+.btn{display:flex;align-items:center;justify-content:center;padding:11px 14px;border-radius:var(--r);font-size:12px;font-weight:600;border:none;cursor:pointer;width:100%;gap:4px}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;backdrop-filter:blur(10px);box-shadow:0 4px 20px rgba(59,130,246,.3)}
+.btn-primary:active{transform:scale(.97)}
+.btn-secondary{background:var(--glass);color:var(--text);border:1px solid var(--glass-bd);backdrop-filter:blur(10px)}
+.btn-danger{background:var(--danger);color:#fff}
+.login-screen{padding:calc(var(--st) + 8px) 14px 12px;flex:1;overflow-y:auto}
+.login-title{font-size:16px;font-weight:700;margin-bottom:3px;margin-top:8px}
+.login-sub{font-size:10px;color:var(--ts);margin-bottom:12px}
+.input-group{margin-bottom:8px}
+.input-label{font-size:9px;font-weight:500;color:var(--ts);margin-bottom:3px;display:block}
+.phone-input{display:flex;background:var(--glass);border:1px solid var(--glass-bd);border-radius:var(--rs);overflow:hidden;backdrop-filter:blur(10px)}
+.phone-input:focus-within{border-color:var(--pl)}
+.phone-input .cc{padding:8px 6px;background:rgba(255,255,255,.05);font-size:12px;font-weight:500}
+.phone-input input{flex:1;background:transparent;border:none;padding:8px 6px;font-size:12px;color:var(--text);outline:none}
+.phone-input input::placeholder{color:var(--tm)}
+.icon-btn{width:26px;height:26px;background:rgba(255,255,255,.08);border:1px solid var(--glass-bd);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px)}
+.icon-btn svg{width:13px;height:13px;fill:var(--text)}
+.chat-back{width:22px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:none}
+.chat-back svg{width:14px;height:14px;fill:var(--text)}
+.role-cards{display:flex;flex-direction:row;gap:10px;margin-top:12px;padding:0 14px}
+.role-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:.2s;backdrop-filter:blur(10px);min-height:90px}
+.role-card:active{transform:scale(.96);background:var(--card2)}
+.role-card-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.role-card-icon svg{width:18px;height:18px;fill:#fff}
+.role-card-icon.escort{background:linear-gradient(135deg,#8B5CF6,#6366F1)}
+.role-card-icon.participant{background:linear-gradient(135deg,var(--primary),var(--accent))}
+.role-card-text{text-align:center}
+.role-card-text h3{font-size:13px;font-weight:600;margin-bottom:2px}
+.role-card-text p{font-size:9px;color:var(--ts);line-height:1.3}
+.onb-wrap{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding-bottom:8px}
+.onb-hero{text-align:center;padding:calc(var(--st) + 20px) 0 14px}
+.onb-logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;margin:0 auto 8px;box-shadow:0 8px 30px rgba(59,130,246,.4)}
+.onb-logo svg{width:26px;height:26px;fill:#fff}
+.onb-appname{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.onb-appsub{font-size:11px;color:var(--ts);margin-top:2px}
+.onb-features{padding:0 14px;display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.onb-feat{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);backdrop-filter:blur(10px)}
+.onb-feat-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.onb-feat-icon svg{width:16px;height:16px;fill:#fff}
+.onb-feat-icon.blue{background:linear-gradient(135deg,#3B82F6,#2563EB)}
+.onb-feat-icon.green{background:linear-gradient(135deg,#10B981,#059669)}
+.onb-feat-icon.purple{background:linear-gradient(135deg,#8B5CF6,#6366F1)}
+.onb-feat-text h3{font-size:12px;font-weight:600;margin-bottom:1px}
+.onb-feat-text p{font-size:9px;color:var(--ts);line-height:1.3}
+.map-header{padding:calc(var(--st) + 2px) 10px 6px;display:flex;align-items:center;justify-content:space-between;z-index:10;flex-shrink:0}
+.map-header-title{font-size:13px;font-weight:700}
+.map-header-actions{display:flex;gap:4px}
+.map-area{flex:1;position:relative;background:linear-gradient(180deg,#0d1525 0%,#090e18 100%);overflow:hidden;min-height:0}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(59,130,246,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.04) 1px,transparent 1px);background-size:24px 24px}
+.map-roads{position:absolute;inset:0}
+.mr{position:absolute;background:rgba(255,255,255,.04);border-radius:2px}
+.mr-h1{width:100%;height:2px;top:35%}.mr-h2{width:100%;height:2px;top:60%}.mr-h3{width:60%;height:2px;top:48%;left:20%}
+.mr-v1{width:2px;height:100%;left:30%}.mr-v2{width:2px;height:100%;left:55%}.mr-v3{width:2px;height:70%;left:75%;top:15%}
+.map-pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:5}
+.map-pin:active{transform:scale(1.15)}
+.mp-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;border:2px solid;position:relative}
+.mp-av .od{position:absolute;bottom:-1px;right:-1px;width:7px;height:7px;border-radius:50%;border:1.5px solid #0d1525}
+.mp-av .od.on{background:var(--on)}.mp-av .od.off{background:var(--off)}
+.mp-label{margin-top:1px;font-size:7px;font-weight:600;background:rgba(0,0,0,.6);padding:1px 4px;border-radius:3px;white-space:nowrap;backdrop-filter:blur(4px)}
+.po .mp-av{width:28px;height:28px;background:linear-gradient(135deg,var(--primary),var(--accent));border-color:var(--pl);box-shadow:0 0 12px rgba(59,130,246,.5);font-size:10px}
+.pc-b .mp-av{background:#3B82F6}.pc-g .mp-av{background:#10B981}.pc-p .mp-av{background:#8B5CF6}.pc-o .mp-av{background:#F97316}.pc-pk .mp-av{background:#EC4899}.pc-r .mp-av{background:#EF4444}.pc-t .mp-av{background:#14B8A6}
+.map-ctrls{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;z-index:10}
+.mcb{width:24px;height:24px;background:rgba(10,14,26,.7);border:1px solid var(--glass-bd);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(12px)}
+.mcb svg{width:11px;height:11px;fill:var(--text)}
+.pin-action-menu{position:absolute;display:none;z-index:60;bottom:auto;top:auto;left:auto;right:auto}
+.pin-action-menu.active{display:block}
+.pin-action-inner{background:rgba(10,14,26,.9);border:1px solid var(--glass-bd);border-radius:12px;padding:4px;min-width:120px;backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.pin-action-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer;border:none;background:none;color:var(--text);font-size:10px;font-weight:500;width:100%;text-align:left}
+.pin-action-btn:active{background:var(--card2)}
+.pin-action-btn svg{width:12px;height:12px;fill:currentColor}
+.pin-action-btn.call svg{fill:var(--accent)}
+.pin-action-btn.chat svg{fill:var(--pl)}
+.lh{padding:0 10px 6px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.lh h2{font-size:14px;font-weight:700}
+.mem-card{display:flex;align-items:center;padding:6px 10px;gap:6px;cursor:pointer}
+.mem-card:active{background:var(--glass)}
+.mem-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;position:relative;flex-shrink:0}
+.mem-av .sd{position:absolute;bottom:0;right:0;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--bg)}
+.sd.online{background:var(--on)}.sd.offline{background:var(--off)}
+.mem-info{flex:1;min-width:0}
+.mem-name{font-size:11px;font-weight:600}
+.mem-st{font-size:9px;color:var(--ts);margin-top:1px}
+.mem-st.online{color:var(--accent)}
+.mem-bat{display:flex;align-items:center;gap:2px;font-size:9px;color:var(--tm)}
+.mem-bat svg{width:10px;height:10px;fill:var(--tm)}
+.mem-remove{display:flex;align-items:center;justify-content:center;width:22px;height:22px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);border-radius:50%;cursor:pointer;flex-shrink:0;transition:.2s}
+.mem-remove:hover{background:rgba(239,68,68,.25);transform:scale(1.1)}
+.mem-remove svg{width:10px;height:10px;fill:var(--danger)}
+.chat-hdr{padding:0 10px 6px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--glass-bd);flex-shrink:0}
+.chat-hav{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.chat-hinfo{flex:1}
+.chat-hname{font-size:12px;font-weight:600}
+.chat-hst{font-size:9px;color:var(--accent)}
+.chat-msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px;min-height:0}
+.chat-date{text-align:center;font-size:9px;color:var(--tm);margin:1px:0}
+.chat-row{display:flex}
+.chat-row.mine{justify-content:flex-end}
+.chat-bbl{max-width:75%;padding:5px 8px;border-radius:14px;font-size:10px;line-height:1.3}
+.chat-row:not(.mine) .chat-bbl{background:var(--glass);border-bottom-left-radius:3px;border:1px solid var(--glass-bd)}
+.chat-row.mine .chat-bbl{background:linear-gradient(135deg,var(--primary),var(--accent));border-bottom-right-radius:3px}
+.chat-btime{font-size:7px;color:var(--tm);margin-top:1px;text-align:right}
+.chat-row.mine .chat-btime{color:rgba(255,255,255,.5)}
+.chat-inp-bar{padding:4px 10px calc(var(--sb) + 4px);display:flex;align-items:center;gap:4px;border-top:1px solid var(--glass-bd);flex-shrink:0}
+.chat-inp{flex:1;background:var(--glass);border:1px solid var(--glass-bd);border-radius:16px;padding:5px 10px;font-size:11px;color:var(--text);outline:none;backdrop-filter:blur(10px)}
+.chat-inp::placeholder{color:var(--tm)}
+.chat-send{width:24px;height:24px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;flex-shrink:0}
+.chat-send svg{width:11px;height:11px;fill:#fff}
+.prof-hdr{text-align:center;padding:8px 0;flex-shrink:0}
+.prof-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;margin:0 auto 4px;box-shadow:0 4px 20px rgba(59,130,246,.3)}
+.prof-name{font-size:14px;font-weight:700}
+.prof-role{font-size:9px;color:var(--tm);margin-top:1px}
+.prof-sec{margin-top:8px}
+.prof-sec-t{font-size:9px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;padding:0 3px}
+.prof-card{background:var(--glass);border-radius:var(--r);overflow:hidden;border:1px solid var(--glass-bd);backdrop-filter:blur(10px)}
+.prof-row{display:flex;align-items:center;padding:8px 10px;gap:6px;border-bottom:1px solid var(--glass-bd);cursor:pointer}
+.prof-row:last-child{border-bottom:none}
+.prof-ri{width:22px;height:22px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prof-ri svg{width:10px;height:10px;fill:#fff}
+.prof-rt{flex:1;font-size:11px}
+.prof-ra svg{width:10px;height:10px;fill:var(--tm)}
+.toggle-switch{position:relative;display:inline-block;width:36px;height:20px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,.15);border-radius:20px;transition:.3s;border:1px solid var(--glass-bd)}
+.toggle-slider:before{content:'';position:absolute;height:14px;width:14px;left:3px;bottom:2px;background:var(--ts);border-radius:50%;transition:.3s}
+.toggle-switch input:checked+.toggle-slider{background:linear-gradient(135deg,var(--primary),var(--accent));border-color:transparent}
+.toggle-switch input:checked+.toggle-slider:before{transform:translateX(16px);background:#fff}
+.invite-code-display{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--glass-bd);border-radius:var(--rs);padding:5px 8px;font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--pl)}
+.invite-code-display .copy-btn{background:none;border:none;color:var(--ts);cursor:pointer;padding:2px;font-size:10px;display:flex;align-items:center;gap:2px}
+.invite-code-display .copy-btn:hover{color:var(--pl)}
+.invite-code-display .copy-btn svg{width:10px;height:10px;fill:currentColor}
+.mg-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin:0 10px 8px;overflow:hidden;backdrop-filter:blur(10px)}
+.mg-chdr{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.mg-ci{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.mg-cn{font-size:11px;font-weight:600}
+.mg-cm{font-size:8px;color:var(--tm)}
+.mg-stats{display:flex;gap:12px;padding:0 10px 6px}
+.mg-stat{text-align:center}
+.mg-sv{font-size:14px;font-weight:700;color:var(--pl)}
+.mg-sl{font-size:8px;color:var(--tm)}
+.mg-actions{display:flex;gap:4px;padding:0 10px 8px}
+.mg-ab{flex:1;padding:6px 8px;border-radius:8px;font-size:9px;font-weight:600;border:none;cursor:pointer;text-align:center}
+.mg-ab.primary{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff}
+.mg-ab.secondary{background:var(--glass);color:var(--text);border:1px solid var(--glass-bd)}
+.mg-ab.danger{background:rgba(239,68,68,.15);color:var(--danger);border:1px solid rgba(239,68,68,.3)}
+.mg-settings{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-top:1px solid var(--border);margin-top:4px}
+.mg-settings-label{font-size:9px;color:var(--ts);display:flex;align-items:center;gap:4px}
+.mg-settings-label svg{width:10px;height:10px;fill:var(--ts)}
+.participant-item{display:flex;align-items:center;padding:6px 10px;gap:6px;border-bottom:1px solid var(--border)}
+.participant-item:last-child{border-bottom:none}
+.participant-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;position:relative;flex-shrink:0}
+.participant-av .sd{position:absolute;bottom:0;right:0;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--bg)}
+.participant-info{flex:1;min-width:0}
+.participant-name{font-size:11px;font-weight:600}
+.participant-phone{font-size:9px;color:var(--tm)}
+.participant-actions{display:flex;gap:4px}
+.participant-action-btn{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;background:var(--glass);border:1px solid var(--glass-bd)}
+.participant-action-btn svg{width:10px;height:10px;fill:var(--text)}
+.participant-action-btn.danger{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3)}
+.participant-action-btn.danger svg{fill:var(--danger)}
+.participant-action-btn.chat svg{fill:var(--pl)}
+.participant-action-btn.call svg{fill:var(--accent)}
+.alert-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:200;padding:18px;backdrop-filter:blur(8px)}
+.alert-overlay.active{display:flex}
+.alert-modal{background:rgba(10,14,26,.85);border-radius:18px;padding:16px 14px;text-align:center;width:100%;max-width:220px;border:1px solid var(--glass-bd);backdrop-filter:blur(24px)}
+.alert-icon{width:36px;height:36px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
+.alert-icon svg{width:18px;height:18px;fill:#fff}
+.alert-icon.warning{background:var(--warn)}.alert-icon.danger{background:var(--danger)}
+.alert-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.alert-text{font-size:10px;color:var(--ts);line-height:1.3;margin-bottom:10px}
+.alert-btns{display:flex;flex-direction:column;gap:4px}
+.theme-toggle{position:absolute;top:12px;right:12px;z-index:1000;background:rgba(10,14,26,.85);border:1px solid var(--glass-bd);border-radius:10px;padding:5px 8px;color:#fff;font-size:9px;font-weight:600;cursor:pointer;backdrop-filter:blur(20px);display:none;align-items:center;gap:3px}
+.theme-toggle svg{width:10px;height:10px;fill:#fff}
+.phone-frame.light-theme .theme-toggle{background:rgba(255,255,255,.9);color:#0F172A}
+.phone-frame.light-theme .theme-toggle svg{fill:#0F172A}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.pulse{animation:pulse 2s infinite}
+::-webkit-scrollbar{width:0}
+@media(max-width:380px){.phone-frame{border-radius:0!important;height:100vh!important;max-height:none!important;box-shadow:none!important}}
+@media(min-width:391px) and (max-width:768px){.phone-frame{border-radius:24px;height:95vh;max-height:800px}}
+@media(min-width:769px){body{background:linear-gradient(135deg,#0a0e1a 0%,#1a1e2e 100%)}
+.phone-frame{border-radius:36px}}
+.phone-frame.light-theme{--bg:#F0F2F5;--card:rgba(255,255,255,.7);--card2:rgba(0,0,0,.04);--text:#0F172A;--ts:#334155;--tm:#475569;--border:rgba(0,0,0,.1);--glass:rgba(255,255,255,.75);--glass-bd:rgba(0,0,0,.12);--primary:#2563EB;--accent:#0D9488;--on:#059669;--off:#DC2626}
+.phone-frame.light-theme *{color:inherit}
+.phone-frame.light-theme .status-bar,.phone-frame.light-theme .nav-tabs{background:rgba(240,242,245,.95)!important;backdrop-filter:blur(20px)}
+.phone-frame.light-theme .nav-tab{color:#475569!important}.phone-frame.light-theme .nav-tab.active{color:#2563EB!important}
+.phone-frame.light-theme .nav-tab svg{fill:currentColor!important}
+.phone-frame.light-theme .chat-inp,.phone-frame.light-theme .phone-input,.phone-frame.light-theme .phone-input .cc,.phone-frame.light-theme select,.phone-frame.light-theme input[type="date"],.phone-frame.light-theme input[type="tel"],.phone-frame.light-theme input[type="text"],.phone-frame.light-theme input[type="password"]{background:rgba(255,255,255,.9)!important;border-color:rgba(0,0,0,.12)!important;color:#0F172A!important}
+.phone-frame.light-theme .chat-inp::placeholder,.phone-frame.light-theme .phone-input input::placeholder{color:#94A3B8!important}
+.phone-frame.light-theme .prof-card,.phone-frame.light-theme .mg-card,.phone-frame.light-theme .invite-code-display,.phone-frame.light-theme .role-card,.phone-frame.light-theme .onb-feat{background:rgba(255,255,255,.75)!important;border-color:rgba(0,0,0,.08)!important}
+.phone-frame.light-theme .prof-row,.phone-frame.light-theme .mem-card{border-color:rgba(0,0,0,.06)!important}
+.phone-frame.light-theme .prof-row:active,.phone-frame.light-theme .mem-card:active{background:rgba(0,0,0,.04)!important}
+.phone-frame.light-theme .btn-secondary{background:rgba(255,255,255,.8)!important;border-color:rgba(0,0,0,.12)!important;color:#0F172A!important}
+.phone-frame.light-theme .pin-action-inner{background:rgba(255,255,255,.97)!important;border-color:rgba(0,0,0,.12)!important}
+.phone-frame.light-theme .pin-action-btn{color:#0F172A!important}
+.phone-frame.light-theme .pin-action-btn svg{fill:currentColor!important}
+.phone-frame.light-theme .alert-modal{background:rgba(255,255,255,.97)!important;border-color:rgba(0,0,0,.12)!important}
+.phone-frame.light-theme .alert-title{color:#0F172A!important}
+.phone-frame.light-theme .alert-text{color:#334155!important}
+.phone-frame.light-theme .alert-btns .btn-secondary{color:#0F172A!important}
+.phone-frame.light-theme .mp-label{background:rgba(255,255,255,.9)!important;color:#0F172A!important}
+.phone-frame.light-theme .map-area{background:linear-gradient(180deg,#E8ECF1 0%,#DDE3EB 100%)}
+.phone-frame.light-theme .map-grid{background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px)}
+.phone-frame.light-theme .mr{background:rgba(0,0,0,.04)!important}
+.phone-frame.light-theme .mp-av .od{border-color:#E8ECF1!important}
+.phone-frame.light-theme .mem-av .sd,.phone-frame.light-theme .participant-av .sd{border-color:#F0F2F5!important}
+.phone-frame.light-theme .chat-inp-bar{border-color:rgba(0,0,0,.08)!important}
+.phone-frame.light-theme .chat-hdr{border-color:rgba(0,0,0,.08)!important}
+.phone-frame.light-theme .chat-bbl{border-color:rgba(0,0,0,.1)!important}
+.phone-frame.light-theme .role-card-text h3,.phone-frame.light-theme .onb-feat-text h3,.phone-frame.light-theme .mem-name,.phone-frame.light-theme .prof-name,.phone-frame.light-theme .lh h2,.phone-frame.light-theme .map-header-title,.phone-frame.light-theme .login-title,.phone-frame.light-theme .chat-hname,.phone-frame.light-theme .prof-rt,.phone-frame.light-theme .mg-cn{color:#0F172A!important}
+.phone-frame.light-theme .role-card-text p,.phone-frame.light-theme .onb-feat-text p,.phone-frame.light-theme .mem-st,.phone-frame.light-theme .prof-role,.phone-frame.light-theme .prof-sec-t,.phone-frame.light-theme .mem-bat,.phone-frame.light-theme .participant-phone,.phone-frame.light-theme .mg-cm,.phone-frame.light-theme .mg-sl,.phone-frame.light-theme .login-sub,.phone-frame.light-theme .chat-hst,.phone-frame.light-theme .input-label{color:#334155!important}
+.phone-frame.light-theme .theme-toggle{display:none}
+.phone-frame.light-theme .mcb{background:rgba(255,255,255,.85)!important;border-color:rgba(0,0,0,.1)!important}
+.phone-frame.light-theme .mcb svg{fill:#0F172A!important}
+.phone-frame.light-theme .mg-settings-label{color:#334155!important}
+.phone-frame.light-theme .mg-settings-label svg{fill:#334155!important}
+.phone-frame.light-theme .icon-btn{background:rgba(255,255,255,.7)!important;border-color:rgba(0,0,0,.1)!important}
+.phone-frame.light-theme .icon-btn svg{fill:#0F172A!important}
+.phone-frame.light-theme .chat-back svg{fill:#0F172A!important}
+.phone-frame.light-theme .prof-ra svg{fill:#64748B!important}
+.phone-frame.light-theme .chat-send svg{fill:#fff!important}
+</style>
+</head>
+<body>
+<div class="phone-frame" id="phoneFrame">
+<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" style="display:none">
+<svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+<span id="themeLabel">Тёмная</span>
+</button>
+<div class="notch"></div>
+<!-- ONBOARDING -->
+<div class="screen active" id="s-onb">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div class="onb-wrap">
+<div class="onb-hero">
+<div class="onb-logo"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+<div class="onb-appname">GroupTrack</div>
+<div class="onb-appsub">Найди свою группу</div>
+</div>
+<div class="onb-features">
+<div class="onb-feat"><div class="onb-feat-icon blue"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg></div><div class="onb-feat-text"><h3>Отслеживание в реальном времени</h3><p>Следите за группой на карте</p></div></div>
+<div class="onb-feat"><div class="onb-feat-icon green"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div><div class="onb-feat-text"><h3>Создавайте группы</h3><p>Приглашайте по коду приглашения</p></div></div>
+<div class="onb-feat"><div class="onb-feat-icon purple"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div><div class="onb-feat-text"><h3>Полная безопасность</h3><p>Шифрование, данные на вашем сервере</p></div></div>
+</div>
+<div class="role-cards">
+<div class="role-card" onclick="showScreen('s-escort-login')">
+<div class="role-card-icon escort"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div>
+<div class="role-card-text"><h3>Сопровождающий</h3><p>Управление группами и участниками</p></div>
+</div>
+<div class="role-card" onclick="showScreen('s-login')">
+<div class="role-card-icon participant"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>
+<div class="role-card-text"><h3>Участник</h3><p>Войти по коду приглашения</p></div>
+</div>
+</div>
+</div>
+</div>
+<!-- PARTICIPANT LOGIN -->
+<div class="screen" id="s-login">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div class="login-screen">
+<div class="login-title">Вход участника</div>
+<div class="login-sub">Заполните данные для входа в поездку</div>
+<div class="input-group"><label class="input-label">Дата поездки</label><div class="phone-input"><input type="date" id="tripDate" onchange="loadTripsForDate()"></div></div>
+<div class="input-group"><label class="input-label">Поездка</label><div class="phone-input"><select id="tripSelect" style="flex:1;background:transparent;border:none;padding:8px 6px;font-size:12px;color:var(--text);outline:none;appearance:none;color:var(--text)">
+<div class="input-group"><label class="input-label">Телефон</label><div class="phone-input"><span class="cc">+7</span><input type="tel" id="participantPhone" placeholder="999 888 77 66" maxlength="15" oninput="formatPhone(this)"></div><div id="phoneError" style="font-size:9px;color:var(--danger);margin-top:3px;display:none"></div></div>
+<div class="input-group"><label class="input-label">Код приглашения</label><div class="phone-input"><input type="text" id="inviteCode" placeholder="Например: SN2026" style="text-transform:uppercase;letter-spacing:2px;font-weight:600"></div><div id="loginError" style="font-size:9px;color:var(--danger);margin-top:3px;display:none"></div></div>
+<div style="height:12px;flex-shrink:0"></div>
+<button class="btn btn-primary" id="loginBtn" onclick="doLogin()" disabled>Войти</button>
+<div style="text-align:center;margin-top:10px"><button class="btn btn-secondary" style="width:auto;padding:6px 12px;font-size:10px" onclick="showScreen('s-onb')">&#8592; Назад</button></div>
+</div>
+</div>
+<!-- ESCORT LOGIN -->
+<div class="screen" id="s-escort-login">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div class="login-screen">
+<div class="login-title">Вход сопровождающего</div>
+<div class="login-sub">Введите данные для управления группами</div>
+<div class="input-group"><label class="input-label">Телефон</label><div class="phone-input"><span class="cc">+7</span><input type="tel" id="escortPhone" placeholder="9001234567" maxlength="10"></div></div>
+<div class="input-group"><label class="input-label">Пароль</label><div class="phone-input"><input type="password" id="escortPass" placeholder="Введите пароль"></div><div id="escortLoginError" style="font-size:9px;color:var(--danger);margin-top:3px;display:none"></div></div>
+<div style="height:16px;flex-shrink:0"></div>
+<button class="btn btn-primary" id="escortLoginBtn" onclick="doEscortLogin()">Войти</button>
+<div style="text-align:center;margin-top:10px"><button class="btn btn-secondary" style="width:auto;padding:6px 12px;font-size:10px" onclick="showScreen('s-onb')">&#8592; Назад</button></div>
+</div>
+</div>
+<!-- MAP (PARTICIPANT VIEW) -->
+<div class="screen" id="s-home">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="map-header"><div class="map-header-title" id="tripNameMap">Поездка в Солнечногорск</div><div class="map-header-actions"><button class="icon-btn" onclick="showScreen('s-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button></div></div>
+<div class="map-area">
+<div class="map-grid"></div>
+<div class="map-roads"><div class="mr mr-h1"></div><div class="mr mr-h2"></div><div class="mr mr-h3"></div><div class="mr mr-v1"></div><div class="mr mr-v2"></div><div class="mr mr-v3"></div></div>
+<div class="map-pin po" style="top:42%;left:48%" onclick="showPinActions('self')"><div class="mp-av">Я<div class="od on"></div></div><div class="mp-label">Вы</div></div>
+<div class="map-pin pc-b" style="top:30%;left:35%" onclick="showPinActions('escort','Витя')"><div class="mp-av">ВБ<div class="od on"></div></div><div class="mp-label">Витя</div></div>
+<div class="map-ctrls"><div class="mcb"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div><div class="mcb pulse" onclick="showAlert('gps')"><svg viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7-7-3.13 7-7 7z"/></svg></div><div class="mcb" onclick="showAlert('sos')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div></div>
+</div>
+<div class="pin-action-menu" id="pinMenu"><div class="pin-action-inner"><button class="pin-action-btn chat" onclick="pinChat()"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>Написать</button><button class="pin-action-btn call" onclick="pinCall()"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>Позвонить</button></div></div>
+<div class="alert-overlay" id="alert-gps"><div class="alert-modal"><div class="alert-icon warning"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><div class="alert-title">Геолокация отключена</div><div class="alert-text">Дмитрий К. отключил геолокацию.</div><div class="alert-btns"><button class="btn btn-secondary" onclick="hideAlert('gps')">Закрыть</button><button class="btn btn-primary" onclick="hideAlert('gps');openChat('Дмитрий К.')">Написать</button></div></div></div>
+<div class="alert-overlay" id="alert-sos"><div class="alert-modal"><div class="alert-icon danger"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><div class="alert-title">&#9888; SOS сигнал!</div><div class="alert-text">Евгений В. отправил экстренный сигнал!</div><div class="alert-btns"><button class="btn btn-danger" onclick="hideAlert('sos')">На карту</button><button class="btn btn-secondary" onclick="hideAlert('sos')">Отклонить</button></div></div></div>
+</div>
+<div class="nav-tabs"><button class="nav-tab active" onclick="showScreen('s-home')"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><span>Карта</span></button><button class="nav-tab" onclick="showScreen('s-list')"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Группа</span></button><button class="nav-tab" onclick="showScreen('s-chat')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>Чат</span></button><button class="nav-tab" onclick="showScreen('s-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Профиль</span></button></div>
+</div>
+<!-- GROUP LIST -->
+<div class="screen" id="s-list">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="lh"><h2 id="groupTitle">Поездка в Солнечногорск</h2></div>
+<div style="padding:0 12px;font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.5px">Участники &#8212; 7 + 1 сопровождающий</div>
+<div style="flex:1;overflow-y:auto;min-height:0">
+<div class="mem-card" onclick="openChat('Витя (сопровождающий)')"><div class="mem-av" style="background:linear-gradient(135deg,#8B5CF6,#6366F1)">ВБ<div class="sd online"></div></div><div class="mem-info"><div class="mem-name">Витя (сопровождающий)</div><div class="mem-st online">&#9679; Онлайн</div></div></div>
+<div class="mem-card" onclick="openChat('Артём К.')"><div class="mem-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">АК<div class="sd online"></div></div><div class="mem-info"><div class="mem-name">Артём К.</div><div class="mem-st online">&#9679; Онлайн &#8226; 2 мин</div></div><div class="mem-bat"><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>87%</div></div>
+<div class="mem-card" onclick="openChat('Максим С.')"><div class="mem-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">МС<div class="sd online"></div></div><div class="mem-info"><div class="mem-name">Максим С.</div><div class="mem-st online">&#9679; Онлайн &#8226; 1 мин</div></div><div class="mem-bat"><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>62%</div></div>
+<div class="mem-card" onclick="openChat('Олег Д.')"><div class="mem-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">ОД<div class="sd online"></div></div><div class="mem-info"><div class="mem-name">Олег Д.</div><div class="mem-st online">&#9679; Онлайн &#8226; 5 мин</div></div><div class="mem-bat"><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>95%</div></div>
+<div class="mem-card" onclick="openChat('Игорь П.')"><div class="mem-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">ИП<div class="sd online"></div></div><div class="mem-info"><div class="mem-name">Игорь П.</div><div class="mem-st online">&#9679; Онлайн &#8226; 3 мин</div></div><div class="mem-bat"><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>41%</div></div>
+<div class="mem-card" onclick="openChat('Евгений В.')"><div class="mem-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">ЕВ<div class="sd online"></div></div><div class="mem-info"><div class="mem-name">Евгений В.</div><div class="mem-st online">&#9679; Онлайн &#8226; 8 мин</div></div><div class="mem-bat"><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>73%</div></div>
+<div class="mem-card" onclick="openChat('Николай Ш.')"><div class="mem-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">НШ<div class="sd online"></div></div><div class="mem-info"><div class="mem-name">Николай Ш.</div><div class="mem-st online">&#9679; Онлайн &#8226; 1 мин</div></div><div class="mem-bat"><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>55%</div></div>
+<div class="mem-card" onclick="openChat('Дмитрий К.')"><div class="mem-av" style="background:#EF4444">ДК<div class="sd offline"></div></div><div class="mem-info"><div class="mem-name">Дмитрий К.</div><div class="mem-st" style="color:var(--danger)">&#9888; GPS выкл &#8226; 15 мин</div></div><div class="mem-bat"><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>23%</div></div>
+</div>
+</div>
+<div class="nav-tabs"><button class="nav-tab" onclick="goMap()"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><span>Карта</span></button><button class="nav-tab active" onclick="showScreen('s-list')"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Группа</span></button><button class="nav-tab" onclick="showScreen('s-chat')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>Чат</span></button><button class="nav-tab" onclick="showScreen('s-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Профиль</span></button></div>
+</div>
+<!-- CHAT -->
+<div class="screen" id="s-chat">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="chat-hdr"><button class="chat-back" onclick="showScreen('s-list')"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><div class="chat-hav">АК</div><div class="chat-hinfo"><div class="chat-hname">Артём К.</div><div class="chat-hst">Онлайн</div></div><button class="icon-btn" style="width:28px;height:28px"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:var(--text)"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg></button></div>
+<div class="chat-msgs">
+<div class="chat-date">Сегодня</div>
+<div class="chat-row"><div class="chat-bbl">Привет! Я на месте, жду у входа в парк &#127794;<div class="chat-btime">09:12</div></div></div>
+<div class="chat-row mine"><div class="chat-bbl">Отлично, через 5 минут буду<div class="chat-btime">09:14 &#10003;&#10003;</div></div></div>
+<div class="chat-row"><div class="chat-bbl">Хорошо, я у фонтана. Максим ещё не пришёл?<div class="chat-btime">09:15</div></div></div>
+<div class="chat-row mine"><div class="chat-bbl">Сейчас напишу ему<div class="chat-btime">09:16 &#10003;&#10003;</div></div></div>
+<div class="chat-row"><div class="chat-bbl">Ок! &#128076;<div class="chat-btime">09:17</div></div></div>
+</div>
+<div class="chat-inp-bar"><input class="chat-inp" id="chatInput" placeholder="Сообщение..."><button class="chat-send" onclick="sendChat()"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div>
+</div>
+<div class="nav-tabs"><button class="nav-tab" onclick="showScreen('s-home')"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><span>Карта</span></button><button class="nav-tab" onclick="showScreen('s-list')"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Группа</span></button><button class="nav-tab active" onclick="showScreen('s-chat')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>Чат</span></button><button class="nav-tab" onclick="showScreen('s-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Профиль</span></button></div>
+</div>
+<!-- PARTICIPANT PROFILE -->
+<div class="screen" id="s-profile">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div style="display:flex;flex-direction:column;flex:1;overflow-y:auto">
+<div class="prof-hdr"><div class="prof-av">Д</div><div class="prof-name">Ден</div><div class="prof-role">Участник</div></div>
+<div style="padding:0 14px">
+<div class="prof-sec"><div class="prof-sec-t">Поездка</div><div class="prof-card"><div class="prof-row" onclick="showScreen('s-list')"><div class="prof-ri" style="background:linear-gradient(135deg,var(--primary),var(--accent))"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg></div><div class="prof-rt">Поездка в Солнечногорск</div><div class="prof-ra"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div></div></div>
+<div class="prof-sec"><div class="prof-sec-t">Настройки</div><div class="prof-card"><div class="prof-row"><div class="prof-ri" style="background:#8B5CF6"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="prof-rt">Уведомления</div><div class="prof-ra"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div><div class="prof-row" onclick="toggleTheme()"><div class="prof-ri" style="background:#F97316"><svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></div><div class="prof-rt">Тёмная тема</div><label class="toggle-switch" onclick="event.stopPropagation()"><input type="checkbox" id="themeToggleProfile" onchange="toggleTheme()"><span class="toggle-slider"></span></label></div><div class="prof-row"><div class="prof-ri" style="background:#F97316"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><div class="prof-rt">SOS экстренный контакт</div><div class="prof-ra"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div></div></div>
+<div class="prof-sec"><div class="prof-sec-t">Аккаунт</div><div class="prof-card"><div class="prof-row"><div class="prof-ri" style="background:#14B8A6"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div><div class="prof-rt">Личные данные</div><div class="prof-ra"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div><div class="prof-row"><div class="prof-ri" style="background:#EF4444"><svg viewBox="0 0 24 24"><path d="M16 9v10H8V9h8m1-6H7c-.55 0-1 .45-1 1v12c0 .55.45 1 1 1h10c.55 0 1-.45 1-1V6c0-1.1-.9-2-2-2z"/></svg></div><div class="prof-rt">Выйти из аккаунта</div><div class="prof-ra"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div></div></div>
+</div>
+<div class="nav-tabs"><button class="nav-tab" onclick="showScreen('s-home')"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><span>Карта</span></button><button class="nav-tab" onclick="showScreen('s-list')"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Группа</span></button><button class="nav-tab" onclick="showScreen('s-chat')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>Чат</span></button><button class="nav-tab active" onclick="showScreen('s-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Профиль</span></button></div>
+</div>
+<!-- ESCORT MANAGE GROUP -->
+<div class="screen" id="s-manage">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div style="display:flex;flex-direction:column;flex:1;overflow-y:auto">
+<div class="map-header"><div class="map-header-title">Управление группой</div><div class="map-header-actions"><button class="icon-btn" onclick="showScreen('s-escort-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button></div></div>
+<div class="mg-card">
+<div class="mg-chdr"><div class="mg-ci">ПМ</div><div><div class="mg-cn">Поездка в Солнечногорск</div><div class="mg-cm">8 участников &#8226; Активна</div></div></div>
+<div class="invite-code-display" style="margin:0 10px 6px"><span>Код: <span style="color:var(--text)">SN2026</span></span><button class="copy-btn" onclick="copyCode('SN2026')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Копировать</button></div>
+<div class="mg-stats"><div class="mg-stat"><div class="mg-sv">7</div><div class="mg-sl">Онлайн</div></div><div class="mg-stat"><div class="mg-sv">1</div><div class="mg-sl">Офлайн</div></div><div class="mg-stat"><div class="mg-sv" style="color:var(--danger)">1</div><div class="mg-sl">GPS выкл</div></div></div>
+<div class="mg-settings"><div class="mg-settings-label"><svg viewBox="0 0 24 24"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>Проверка по телефону</div><label class="toggle-switch"><input type="checkbox" id="phoneCheckToggle" checked onchange="togglePhoneCheck(this.checked)"><span class="toggle-slider"></span></label></div>
+<div class="mg-actions"><button class="mg-ab primary" onclick="showScreen('s-escort-participants')">Участники</button><button class="mg-ab secondary" onclick="showAlert('end-trip')">Завершить поездку</button></div>
+<div class="mg-actions" style="padding-top:0"><button class="mg-ab danger" onclick="showAlert('add-escort')">Добавить сопровождающего</button></div>
+</div>
+<div class="alert-overlay" id="alert-end-trip"><div class="alert-modal"><div class="alert-icon warning"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><div class="alert-title">Завершить поездку?</div><div class="alert-text">Все участники получат уведомление о завершении поездки.</div><div class="alert-btns"><button class="btn btn-danger" onclick="hideAlert('end-trip')">Завершить</button><button class="btn btn-secondary" onclick="hideAlert('end-trip')">Отмена</button></div></div></div>
+<div class="alert-overlay" id="alert-add-escort"><div class="alert-modal"><div class="alert-icon warning"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg></div><div class="alert-title">Добавить сопровождающего</div><div class="alert-text">Введите телефон нового сопровождающего. Он получит приглашение.</div><div class="alert-btns"><input class="chat-inp" placeholder="Телефон +7..." style="margin-bottom:4px"><button class="btn btn-primary" onclick="hideAlert('add-escort')">Отправить</button><button class="btn btn-secondary" onclick="hideAlert('add-escort')">Отмена</button></div></div></div>
+</div>
+<!-- ESCORT PARTICIPANTS -->
+<div class="screen" id="s-escort-participants">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="chat-hdr"><button class="chat-back" onclick="showScreen('s-manage')"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><div class="chat-hav">УЧ</div><div class="chat-hinfo"><div class="chat-hname">Участники</div><div class="chat-hst">8 участников</div></div></div>
+<div style="flex:1;overflow-y:auto;min-height:0">
+<div class="participant-item"><div class="participant-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">АК<div class="sd online"></div></div><div class="participant-info"><div class="participant-name">Артём К.</div><div class="participant-phone">+7 900 111-11-11</div></div><div class="participant-actions"><button class="participant-action-btn chat" onclick="openChat('Артём К.')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button><button class="participant-action-btn call"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></button><button class="participant-action-btn danger" onclick="removeParticipant(this)"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></div>
+<div class="participant-item"><div class="participant-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">МС<div class="sd online"></div></div><div class="participant-info"><div class="participant-name">Максим С.</div><div class="participant-phone">+7 900 222-22-22</div></div><div class="participant-actions"><button class="participant-action-btn chat" onclick="openChat('Максим С.')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button><button class="participant-action-btn call"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></button><button class="participant-action-btn danger" onclick="removeParticipant(this)"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></div>
+<div class="participant-item"><div class="participant-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">ОД<div class="sd online"></div></div><div class="participant-info"><div class="participant-name">Олег Д.</div><div class="participant-phone">+7 900 333-33-33</div></div><div class="participant-actions"><button class="participant-action-btn chat" onclick="openChat('Олег Д.')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button><button class="participant-action-btn call"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></button><button class="participant-action-btn danger" onclick="removeParticipant(this)"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></div>
+<div class="participant-item"><div class="participant-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">ИП<div class="sd online"></div></div><div class="participant-info"><div class="participant-name">Игорь П.</div><div class="participant-phone">+7 900 444-44-44</div></div><div class="participant-actions"><button class="participant-action-btn chat" onclick="openChat('Игорь П.')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button><button class="participant-action-btn call"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></button><button class="participant-action-btn danger" onclick="removeParticipant(this)"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></div>
+<div class="participant-item"><div class="participant-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">ЕВ<div class="sd online"></div></div><div class="participant-info"><div class="participant-name">Евгений В.</div><div class="participant-phone">+7 900 555-55-55</div></div><div class="participant-actions"><button class="participant-action-btn chat" onclick="openChat('Евгений В.')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button><button class="participant-action-btn call"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></button><button class="participant-action-btn danger" onclick="removeParticipant(this)"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></div>
+<div class="participant-item"><div class="participant-av" style="background:linear-gradient(135deg,var(--primary),var(--pd))">НШ<div class="sd online"></div></div><div class="participant-info"><div class="participant-name">Николай Ш.</div><div class="participant-phone">+7 900 666-66-66</div></div><div class="participant-actions"><button class="participant-action-btn chat" onclick="openChat('Николай Ш.')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button><button class="participant-action-btn call"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></button><button class="participant-action-btn danger" onclick="removeParticipant(this)"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></div>
+<div class="participant-item"><div class="participant-av" style="background:#EF4444">ДК<div class="sd offline"></div></div><div class="participant-info"><div class="participant-name">Дмитрий К.</div><div class="participant-phone">+7 900 777-77-77</div></div><div class="participant-actions"><button class="participant-action-btn chat" onclick="openChat('Дмитрий К.')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button><button class="participant-action-btn call"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg></button><button class="participant-action-btn danger" onclick="removeParticipant(this)"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></div>
+</div>
+</div>
+</div>
+<!-- ESCORT MAP -->
+<div class="screen" id="s-escort-map">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="map-header"><div class="map-header-title" id="escMapTitle">Поездка в Солнечногорск</div><div class="map-header-actions"><button class="icon-btn" onclick="showScreen('s-manage')"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button></div></div>
+<div class="map-area" style="position:relative">
+<div class="map-grid"></div>
+<div class="map-roads"><div class="mr mr-h1"></div><div class="mr mr-h2"></div><div class="mr mr-h3"></div><div class="mr mr-v1"></div><div class="mr mr-v2"></div><div class="mr mr-v3"></div></div>
+<div class="map-pin pc-b" style="top:20%;left:25%" onclick="showEscortPinActions('Витя')"><div class="mp-av" style="width:28px;height:28px;background:linear-gradient(135deg,#8B5CF6,#6366F1);border-color:#a78bfa;box-shadow:0 0 12px rgba(139,92,246,.5);font-size:10px">ВБ<div class="od on"></div></div><div class="mp-label">Витя</div></div>
+<div class="map-pin pc-g" style="top:35%;left:55%" onclick="showEscortPinActions('Артём К.')"><div class="mp-av">АК<div class="od on"></div></div><div class="mp-label">Артём</div></div>
+<div class="map-pin pc-o" style="top:50%;left:30%" onclick="showEscortPinActions('Олег Д.')"><div class="mp-av">ОД<div class="od on"></div></div><div class="mp-label">Олег</div></div>
+<div class="map-pin pc-b" style="top:25%;left:70%" onclick="showEscortPinActions('Максим С.')"><div class="mp-av">МС<div class="od on"></div></div><div class="mp-label">Максим</div></div>
+<div class="map-pin pc-t" style="top:60%;left:65%" onclick="showEscortPinActions('Игорь П.')"><div class="mp-av">ИП<div class="od on"></div></div><div class="mp-label">Игорь</div></div>
+<div class="map-pin pc-g" style="top:45%;left:15%" onclick="showEscortPinActions('Евгений В.')"><div class="mp-av">ЕВ<div class="od on"></div></div><div class="mp-label">Евгений</div></div>
+<div class="map-pin pc-o" style="top:70%;left:45%" onclick="showEscortPinActions('Николай Ш.')"><div class="mp-av">НШ<div class="od on"></div></div><div class="mp-label">Николай</div></div>
+<div class="map-pin pc-r" style="top:65%;left:80%" onclick="showEscortPinActions('Дмитрий К.')"><div class="mp-av" style="background:#EF4444">ДК<div class="od off"></div></div><div class="mp-label">Дмитрий</div></div>
+<div class="map-ctrls"><div class="mcb"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div><div class="mcb pulse" onclick="showAlert('gps')"><svg viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7-7-3.13 7-7 7z"/></svg></div></div>
+<div class="pin-action-menu" id="escPinMenu"><div class="pin-action-inner"><button class="pin-action-btn chat" onclick="escPinChat()"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>Написать</button><button class="pin-action-btn call" onclick="escPinCall()"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.58l2.2-2.21c.28-.27.36-.66.25-1.01C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>Позвонить</button></div></div>
+</div>
+</div>
+<div class="nav-tabs"><button class="nav-tab active" onclick="showScreen('s-escort-map')"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><span>Карта</span></button><button class="nav-tab" onclick="showScreen('s-list')"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Группа</span></button><button class="nav-tab" onclick="showScreen('s-chat')"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>Чат</span></button><button class="nav-tab" onclick="showScreen('s-escort-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Профиль</span></button></div>
+</div>
+<!-- ESCORT PROFILE -->
+<div class="screen" id="s-escort-profile">
+<div class="status-bar"><span style="font-weight:600">9:41</span><div class="icons"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div style="display:flex;flex-direction:column;flex:1;overflow-y:auto">
+<div class="prof-hdr"><div class="prof-av">В</div><div class="prof-name">Витя</div><div class="prof-role">Сопровождающий</div></div>
+<div style="padding:0 14px">
+<div class="prof-sec"><div class="prof-sec-t">Мои группы</div><div class="prof-card"><div class="prof-row" onclick="showScreen('s-manage')"><div class="prof-ri" style="background:linear-gradient(135deg,var(--primary),var(--accent))"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg></div><div class="prof-rt">Поездка в Солнечногорск</div><div class="prof-ra" style="font-size:9px;color:var(--pl)">PG2026</div></div><div class="prof-row"><div class="prof-ri" style="background:linear-gradient(135deg,var(--primary),var(--accent))"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg></div><div class="prof-rt">Экскурсия в Казань</div><div class="prof-ra" style="font-size:9px;color:var(--pl)">KZ2026</div></div><div class="prof-row" onclick="showAlert('create-group')"><div class="prof-ri" style="background:#10B981"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></div><div class="prof-rt">Создать группу</div><div class="prof-ra"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div></div></div>
+<div class="prof-sec"><div class="prof-sec-t">Настройки</div><div class="prof-card"><div class="prof-row"><div class="prof-ri" style="background:#8B5CF6"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="prof-rt">Уведомления</div><div class="prof-ra"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div><div class="prof-row"><div class="prof-ri" style="background:#EF4444"><svg viewBox="0 0 24 24"><path d="M16 9v10H8V9h8m1-6H7c-.55 0-1 .45-1 1v12c0 .55.45 1 1 1h10c.55 0 1-.45 1-1V6c0-1.1-.9-2-2-2z"/></svg></div><div class="prof-rt">Выйти из аккаунта</div><div class="prof-ra"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div></div></div>
+</div>
+<div class="alert-overlay" id="alert-create-group"><div class="alert-modal"><div class="alert-title" style="margin-bottom:8px">Создать группу</div><input class="chat-inp" placeholder="Название поездки" style="margin-bottom:4px"><input class="chat-inp" placeholder="Даты (напр. 15-20 июля)" style="margin-bottom:8px"><div class="alert-btns"><button class="btn btn-primary" onclick="hideAlert('create-group')">Создать</button><button class="btn btn-secondary" onclick="hideAlert('create-group')">Отмена</button></div></div></div>
+</div>
+</div>
+</div><!-- phone-frame end -->
+<script>
+var TRIP_DATA={SN2026:{name:'Поездка в Солнечногорск',escortPhone:'+79001234567',escortPass:'admin123',phoneCheck:true,members:[{fio:'Артём К.',phone:'+79001111111',online:true,bat:87},{fio:'Максим С.',phone:'+79002222222',online:true,bat:62},{fio:'Олег Д.',phone:'+79003333333',online:true,bat:95},{fio:'Игорь П.',phone:'+79004444444',online:true,bat:41},{fio:'Евгений В.',phone:'+79005555555',online:true,bat:73},{fio:'Николай Ш.',phone:'+79006666666',online:true,bat:55},{fio:'Дмитрий К.',phone:'+79007777777',online:false,bat:23}]},KZ2026:{name:'Экскурсия в Казань',escortPhone:'+79009876543',escortPass:'admin456',phoneCheck:false,members:[{fio:'Павел М.',phone:'+79008888888',online:true,bat:90}]}};
+
+var TRIPS_BY_DATE={
+  '2026-06-26':['SN2026','KZ2026'],
+  '2026-06-27':['SN2026'],
+  '2026-06-28':['SN2026'],
+  '2026-07-01':['SN2026','KZ2026'],
+  '2026-07-02':['SN2026']
+};
+
+var CURRENT_GROUP='SN2026';
+var CURRENT_USER='participant';
+var CURRENT_DATE='';
+var pinningId=null;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});
+  var el=document.getElementById(id);
+  if(el){el.classList.add('active')}
+  var tg=document.getElementById('themeToggle');
+  var noThemeScreens=['s-onb','s-login','s-escort-login'];
+  if(noThemeScreens.indexOf(id)>=0){tg.style.display='none'}
+  else{tg.style.display='flex'}
+  window.scrollTo(0,0);
+}
+
+function formatPhone(inp){
+  var raw=inp.value.replace(/\D/g,'');
+  var formatted='';
+  if(raw.length>0) formatted=raw.substring(0,3);
+  if(raw.length>3) formatted+=' '+raw.substring(3,6);
+  if(raw.length>6) formatted+=' '+raw.substring(6,8);
+  if(raw.length>8) formatted+=' '+raw.substring(8,10);
+  inp.value=formatted;
+  validatePhone();
+}
+
+function validatePhone(){
+  var raw=document.getElementById('participantPhone').value.replace(/\D/g,'');
+  var err=document.getElementById('phoneError');
+  if(raw.length===0){err.style.display='none';return false}
+  if(raw.length<10){err.textContent='Номер должен содержать 10 цифр';err.style.display='block';return false}
+  var firstDigit=raw.charAt(0);
+  if(firstDigit!=='9'){err.textContent='Российский номер начинается с 9';err.style.display='block';return false}
+  err.style.display='none';
+  return true;
+}
+
+function loadTripsForDate(){
+  var dateVal=document.getElementById('tripDate').value;
+  var sel=document.getElementById('tripSelect');
+  sel.innerHTML='<option value="" style="color:#475569">Загрузка...</option>';
+  if(!dateVal){sel.innerHTML='<option value="" style="color:#475569">Сначала выберите дату</option>';return}
+  CURRENT_DATE=dateVal;
+  var tripCodes=TRIPS_BY_DATE[dateVal];
+  if(!tripCodes||tripCodes.length===0){
+    sel.innerHTML='<option value="" style="color:#475569">Нет поездок на эту дату</option>';
+    return;
+  }
+  var html='<option value="" style="color:#475569">Выберите поездку</option>';
+  tripCodes.forEach(function(code){
+    if(TRIP_DATA[code]){
+      html+='<option value="'+code+'" style="color:#0F172A">'+TRIP_DATA[code].name+'</option>';
+    }
+  });
+  sel.innerHTML=html;
+}
+
+function doLogin(){
+  var code=document.getElementById('inviteCode').value.trim().toUpperCase();
+  var dateVal=document.getElementById('tripDate').value;
+  var phoneRaw=document.getElementById('participantPhone').value.replace(/\D/g,'');
+  var err=document.getElementById('loginError');
+  var btn=document.getElementById('loginBtn');
+
+  if(!dateVal){err.textContent='Выберите дату поездки';err.style.display='block';return}
+  if(!document.getElementById('tripSelect').value){err.textContent='Выберите поездку';err.style.display='block';return}
+  if(phoneRaw.length<10){err.textContent='Введите корректный номер телефона';err.style.display='block';return}
+  if(!code){err.textContent='Введите код приглашения';err.style.display='block';return}
+  if(!TRIP_DATA[code]){err.textContent='Код не найден';err.style.display='block';return}
+  err.style.display='none';
+  CURRENT_GROUP=code;
+  CURRENT_USER='participant';
+  document.getElementById('groupTitle').textContent=TRIP_DATA[code].name;
+  document.getElementById('tripNameMap').textContent=TRIP_DATA[code].name;
+  showScreen('s-home');
+}
+
+function goMap(){showScreen(CURRENT_USER==='escort'?'s-escort-map':'s-home')}
+var escPinningName=null;
+
+function showEscortPinActions(name){
+  var menu=document.getElementById('escPinMenu');
+  if(escPinningName===name){menu.classList.remove('active');escPinningName=null;return}
+  var pin=document.querySelector('#s-escort-map .map-pin[onclick*="'+name+'"]');
+  if(!pin){menu.classList.add('active');escPinningName=name;return}
+  var rect=pin.getBoundingClientRect();
+  var area=pin.closest('.map-area').getBoundingClientRect();
+  var left=rect.left-area.left+rect.width/2;
+  var bottom=area.height-(rect.top-area.top)+8;
+  menu.style.left=Math.max(65,Math.min(left,area.width-65))+'px';
+  menu.style.bottom=bottom+'px';
+  menu.style.top='auto';
+  menu.style.transform='translateX(-50%)';
+  menu.classList.add('active');
+  escPinningName=name;
+}
+function escPinCall(){alert('Вызов: '+escPinningName);document.getElementById('escPinMenu').classList.remove('active');escPinningName=null}
+function escPinChat(){document.getElementById('escPinMenu').classList.remove('active');showScreen('s-chat');escPinningName=null}
+
+function doEscortLogin(){
+  var phone=document.getElementById('escortPhone').value.trim();
+  var pass=document.getElementById('escortPass').value.trim();
+  var err=document.getElementById('escortLoginError');
+  if(!phone||!pass){err.textContent='Заполните все поля';err.style.display='block';return}
+  if(phone.replace(/\D/g,'').length<10){err.textContent='Неверный номер';err.style.display='block';return}
+  if(pass!=='admin123'&&pass!=='admin456'){err.textContent='Неверный пароль';err.style.display='block';return}
+  err.style.display='none';
+  CURRENT_USER='escort';
+  showScreen('s-list');
+}
+
+function showPinActions(type,name){
+  var menu=document.getElementById('pinMenu');
+  if(pinningId===name||type==='self'){menu.classList.remove('active');pinningId=null;return}
+  var pin=type==='self'?null:document.querySelector('.map-pin[onclick*="'+name+'"]');
+  if(!pin){menu.classList.add('active');pinningId=name||type;return}
+  var rect=pin.getBoundingClientRect();
+  var area=pin.closest('.map-area').getBoundingClientRect();
+  var left=rect.left-area.left+rect.width/2;
+  var top=rect.top-area.top-8;
+  menu.style.left=left+'px';
+  menu.style.top='auto';
+  menu.style.bottom=(area.height-(rect.top-area.top))+'px';
+  menu.style.transform='translateX(-50%)';
+  menu.style.marginTop='0';
+  if(left<60)menu.style.left='60px';
+  if(left>area.width-60)menu.style.left=(area.width-60)+'px';
+  menu.classList.add('active');
+  pinningId=name||type;
+}
+
+function pinCall(){alert('Вызов: '+pinningId);document.getElementById('pinMenu').classList.remove('active');pinningId=null}
+function pinChat(){document.getElementById('pinMenu').classList.remove('active');showScreen('s-chat');pinningId=null}
+function openChat(name){showScreen('s-chat')}
+function copyCode(code){if(navigator.clipboard){navigator.clipboard.writeText(code)}alert('Код '+code+' скопирован!')}
+function sendChat(){var inp=document.getElementById('chatInput');if(inp.value.trim()){inp.value='';inp.focus()}}
+function togglePhoneCheck(ch){console.log('Phone check:',ch)}
+function removeParticipant(btn){var c=btn.closest('.participant-item');c.style.opacity='.3';btn.disabled=true;btn.textContent='✓'}
+function endTrip(){confirm('Завершить поездку?')}
+function showAlert(id){var el=document.getElementById('alert-'+id);if(el)el.classList.add('active')}
+function hideAlert(id){var el=document.getElementById('alert-'+id);if(el)el.classList.remove('active')}
+
+function toggleTheme(){
+  var f=document.getElementById('phoneFrame');
+  f.classList.toggle('light-theme');
+  var isLight=f.classList.contains('light-theme');
+  var tp=document.getElementById('themeToggleProfile');
+  if(tp)tp.checked=isLight;
+  var lbl=document.getElementById('themeLabel');
+  if(lbl)lbl.textContent=isLight?'Светлая':'Тёмная';
+  var profRow=document.querySelector('.prof-row .prof-rt');
+  var allRt=document.querySelectorAll('#s-profile .prof-row .prof-rt');
+  allRt.forEach(function(el){
+    if(el.textContent.indexOf('Тёмная')>=0||el.textContent.indexOf('Светлая')>=0){
+      el.textContent=isLight?'Светлая тема':'Тёмная тема';
+    }
+  });
+}
+
+document.getElementById('inviteCode').addEventListener('input',function(e){document.getElementById('loginBtn').disabled=e.target.value.trim().length===0});
+document.addEventListener('click',function(e){if(!e.target.closest('.map-pin')&&!e.target.closest('.pin-action-menu')){document.getElementById('pinMenu').classList.remove('active');pinningId=null;var em=document.getElementById('escPinMenu');if(em)em.classList.remove('active');escPinningName=null}});
+</script>
+</body>
+</html>
